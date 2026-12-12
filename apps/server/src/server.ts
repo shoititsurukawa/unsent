@@ -15,6 +15,7 @@ import {
   type ServerEvent,
   type User,
 } from "@unsent/protocol";
+import { createStaticHandler } from "./static-files";
 
 /** Messages kept in memory per chat (Phase 2 moves them to PostgreSQL). */
 const HISTORY_KEPT = 200;
@@ -42,6 +43,8 @@ export interface ServerOptions {
   port?: number;
   host?: string;
   heartbeatMs?: number;
+  /** Folder with the built web app to serve over HTTP (used by `npm run share`). */
+  staticDir?: string;
 }
 
 export interface RunningServer {
@@ -54,13 +57,22 @@ export async function startServer({
   port = 8787,
   host = "127.0.0.1",
   heartbeatMs = 30_000,
+  staticDir,
 }: ServerOptions = {}): Promise<RunningServer> {
   const chats = new Map<string, Chat>();
   const clients = new Set<Client>();
   const clientsByUser = new Map<string, Client>();
+  const serveStatic = staticDir ? createStaticHandler(staticDir) : null;
 
   const http = createServer((req, res) => {
     if (req.url === "/health") return json(res, { ok: true, clients: clients.size, chats: chats.size });
+    if (serveStatic && (req.method === "GET" || req.method === "HEAD")) {
+      serveStatic(req, res).catch(() => {
+        if (!res.headersSent) res.writeHead(500);
+        res.end();
+      });
+      return;
+    }
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
     res.end(`Unsent realtime server. WebSocket endpoint: ${WS_PATH}\n`);
   });

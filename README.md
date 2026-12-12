@@ -65,6 +65,42 @@ npm run dev:lan
 
 Windows asks once whether to let Node.js through the firewall. Allow it for private networks.
 
+### Test with a friend anywhere (share a link)
+
+Your PC hosts the app, and a free Cloudflare "quick tunnel" gives it a temporary public link. No
+account, no router setup, and your home IP address stays hidden.
+
+Install `cloudflared` once:
+
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+
+Then, instead of `npm run dev`:
+
+```powershell
+npm run share
+```
+
+This builds the web app, starts the server (which now also serves the app on port 8787), opens the
+tunnel and prints the link:
+
+```
+  Send this link to your friend:
+
+  ┌───────────────────────────────────────────────┐
+  │  https://some-random-words.trycloudflare.com  │
+  └───────────────────────────────────────────────┘
+```
+
+- Open that same link yourself too, and join the same room as your friend. Don't send them a
+  `localhost` link (for example from the Invite button on a `localhost` page): it only works on your PC.
+- The link can take up to a minute to start working.
+- It works only while your PC is on and `npm run share` is running. Every run gives a new link.
+- Anyone with the link can join (there are no accounts yet), so send it only to people you trust.
+  Press **Ctrl+C** to stop sharing.
+- `npm run share -- --verbose` shows cloudflared's own log if something goes wrong.
+
 ### Troubleshooting
 
 **`npm.ps1 cannot be loaded because running scripts is disabled on this system`**
@@ -89,6 +125,11 @@ Command Prompt (cmd) doesn't have this restriction.
 **Errors about `@unsent/...` packages not being found**: the folder was moved or renamed after
 installing. Run `npm install` again.
 
+**`npm run share` says port 8787 is busy**: `npm run dev` is still running. Stop it first (Ctrl+C).
+
+**`npm run share` says cloudflared is not installed**: install it with the `winget` command above,
+then open a new terminal.
+
 ## Scripts
 
 | Command | What it does |
@@ -96,6 +137,7 @@ installing. Run `npm install` again.
 | `npm install` | Installs dependencies (again after moving or renaming the folder) |
 | `npm run dev` | Realtime server (port 8787) + web app (port 5173) |
 | `npm run dev:lan` | Same, with the web app reachable from other devices on your network |
+| `npm run share` | Builds the app and shares it with a temporary public link (needs `cloudflared`) |
 | `npm test` | Unit and integration tests |
 | `npm run typecheck` | TypeScript checks for every package |
 | `npm run bench` | Keystroke → screen latency against a running server (`npm run bench -- <ws-url> <count>`) |
@@ -109,7 +151,9 @@ apps/
 packages/
   protocol/      Every WebSocket event: zod schemas (client → server) and types (server → client)
   draft-sync/    Live-draft sync: diff, numbered edits, gap detection, throttling
-scripts/dev.mjs  Starts server + web together
+scripts/
+  dev.mjs        Starts server + web together
+  share.mjs      Builds the app, serves it from the server and opens a public tunnel
 ```
 
 ## How live drafts work

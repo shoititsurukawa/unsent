@@ -6,6 +6,12 @@
       "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
       "runtimeArgs": ["scripts/dev.mjs"],
       "port": 5173
+    },
+    {
+      "name": "share",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["scripts/share.mjs"],
+      "port": 8787
     }
   ]
 }
